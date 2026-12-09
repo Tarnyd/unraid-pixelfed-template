@@ -1,6 +1,6 @@
 # --- Stage 1: The Builder ---
 # This stage installs all build tools and compiles the application and its assets.
-FROM php:8.3-fpm AS builder
+FROM php:8.4-fpm AS builder
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -31,7 +31,7 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 WORKDIR /app
 
 # Clone the source and build the application
-ARG PIXELFED_VERSION=v0.14.4
+ARG PIXELFED_VERSION=v0.15.2
 RUN git clone -b ${PIXELFED_VERSION} https://github.com/pixelfed/pixelfed.git .
 RUN composer install --no-ansi --no-dev --no-interaction --optimize-autoloader
 RUN npm install && npm run production
@@ -39,16 +39,17 @@ RUN npm install && npm run production
 
 # --- Stage 2: The Final Production Image ---
 # This stage is lean and only contains what's needed to run the application.
-FROM php:8.3-fpm
+FROM php:8.4-fpm
 
 ARG DEBIAN_FRONTEND=noninteractive
 
 # Install only the required RUNTIME dependencies
-# libvips42 and libffi-dev are critical here for the compiled PHP extensions to work
+# libvips42t64 and libffi-dev are critical here for the compiled PHP extensions to work
+# (Debian 13 "trixie" renamed libvips42 -> libvips42t64 in the 64-bit time_t transition)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpng-dev libjpeg-dev libfreetype6-dev libzip-dev zlib1g-dev libicu-dev \
     libmagickwand-dev libwebp-dev libcurl4-openssl-dev libexif-dev libxml2-dev libssl-dev libonig-dev \
-    libvips42 libffi-dev \
+    libvips42t64 libffi-dev \
     ffmpeg jpegoptim optipng pngquant nginx supervisor \
     && rm -rf /var/lib/apt/lists/*
 
