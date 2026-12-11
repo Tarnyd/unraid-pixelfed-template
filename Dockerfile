@@ -62,6 +62,14 @@ WORKDIR /var/www
 
 # Copy the final application code and set permissions
 COPY --from=builder /app .
+
+# PATCH: replace public/sw.js with upstream's fixed service worker
+# (pixelfed commit 7d79b6f6 "Fix service worker", 2026-11-02, not in any release yet).
+# The stock SW intercepts the OAuth redirect to pixelfed://... custom scheme and serves
+# offline.html instead, which breaks mobile app login ("You are offline" -> 404/403).
+# REMOVE THIS BLOCK once PIXELFED_VERSION is a release that includes 7d79b6f6.
+COPY patches/sw.js /var/www/public/sw.js
+
 RUN chown -R www-data:www-data /var/www
 
 # Copy all configuration files
